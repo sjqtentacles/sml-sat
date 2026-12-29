@@ -117,6 +117,21 @@ struct
                  (raisesDimacs (fn () => S.parseDimacs "p cnf 1 1\n-9999999999 0\n"))
       val () = check "in-range boundary literal ok"
                  (S.parseDimacs "p cnf 1 1\n2147483647 0\n" = [[2147483647]])
+      (* -2^31 fits `int`, but its variable 2^31 does not: `abs` overflows. *)
+      val () = check "-2147483648 (-2^31) -> Dimacs"
+                 (raisesDimacs (fn () => S.parseDimacs "-2147483648 0\n"))
+      val () = check "negative in-range boundary literal ok"
+                 (S.parseDimacs "-2147483647 0\n" = [[~2147483647]])
+      val () = check "negative boundary literal is solvable"
+                 (S.isSat (S.parseDimacs "-2147483647 0\n"))
+
+      val () = section "DIMACS: malformed tokens"
+      fun rejects t =
+        check ("rejects token " ^ t)
+          (raisesDimacs (fn () => S.parseDimacs ("1 " ^ t ^ " 0\n")))
+      val () = List.app rejects ["2x", "0x5", "~2", "+2", "-", "--2", "2-", "1.5"]
+      val () = check "leading zeros and -0 still parse"
+                 (S.parseDimacs "007 -012 -0\n" = [[7, ~12]])
 
       val () = section "DIMACS: end-to-end solve"
       val () = check     "parsed UNSAT" (isUnsat (S.parseDimacs d1 @ [[~2]]))
@@ -129,6 +144,8 @@ struct
       val cnf = [[1, ~2, 3], [~1, 2], [~3]]
       val () = check "toDimacs/parseDimacs round-trips"
                  (S.parseDimacs (S.toDimacs cnf) = cnf)
+      val () = checkString "negative literals use a DIMACS minus sign"
+                 ("p cnf 12 2\n1 -2 0\n-12 0\n", S.toDimacs [[1, ~2], [~12]])
       val () = checkString "header reflects sizes"
                  ("p cnf 3 3", hd (String.fields (fn c => c = #"\n") (S.toDimacs cnf)))
     in
