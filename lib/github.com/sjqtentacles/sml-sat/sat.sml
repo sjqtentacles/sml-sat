@@ -126,12 +126,14 @@ struct
          rejecting out-of-range values keeps the parser total and identical
          on both compilers.  -2^31 is rejected too: its variable, 2^31, is not
          a 32-bit `int`, so `abs` of it would overflow on MLton.
-         `IntInf.fromString` stops at the first non-digit and also accepts `~`
-         and `+`, so the token's shape is checked first. *)
+         `IntInf.fromString` stops at the first non-digit and also accepts `+`,
+         so the token's shape is checked first. A `~` sign is let through:
+         earlier versions of `toDimacs` wrote it. *)
       fun isIntTok t =
         let
           val digits =
-            if String.isPrefix "-" t then String.extract (t, 1, NONE) else t
+            if String.isPrefix "-" t orelse String.isPrefix "~" t
+            then String.extract (t, 1, NONE) else t
         in digits <> "" andalso List.all Char.isDigit (String.explode digits) end
       fun parseInt t =
         case (if isIntTok t then IntInf.fromString t else NONE) of

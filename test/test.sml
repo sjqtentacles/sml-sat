@@ -129,7 +129,9 @@ struct
       fun rejects t =
         check ("rejects token " ^ t)
           (raisesDimacs (fn () => S.parseDimacs ("1 " ^ t ^ " 0\n")))
-      val () = List.app rejects ["2x", "0x5", "~2", "+2", "-", "--2", "2-", "1.5"]
+      val () = List.app rejects ["2x", "0x5", "+2", "-", "--2", "2-", "1.5", "~", "-~2"]
+      val () = check "output of an older toDimacs (~2) still parses"
+                 (S.parseDimacs "p cnf 2 1\n1 ~2 0\n" = [[1, ~2]])
       val () = check "leading zeros and -0 still parse"
                  (S.parseDimacs "007 -012 -0\n" = [[7, ~12]])
 
