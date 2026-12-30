@@ -16,8 +16,10 @@ deterministic.
   chronological backtracking (binary branch on the first unassigned literal).
 - **`verify`** independently checks any returned model against the clauses.
 - **DIMACS** parsing handles `c` comment lines, the `p cnf V C` header,
-  clauses that span lines, and an optional trailing `%`. A literal outside
-  the fixed 32-bit `int` range raises `Dimacs` (never `Overflow`), so parsing
+  clauses that span lines, and an optional trailing `%`. `~2` is read as `-2`,
+  because earlier versions of `toDimacs` wrote it. Any other token
+  that is not an optional `-` and digits, or a literal outside
+  `-(2^31-1) .. 2^31-1`, raises `Dimacs` (never `Overflow`), so parsing
   behaves identically under MLton (32-bit `int`) and Poly/ML (63-bit `int`).
 
 > **Scope.** This is classic DPLL — complete and sufficient for the instances
@@ -108,14 +110,14 @@ lib/github.com/sjqtentacles/sml-sat/
 examples/
   demo.sml   DIMACS parse + solve + verify walkthrough
 test/
-  harness.sml / test.sml                  46 reference checks
+  harness.sml / test.sml                  61 reference checks
   entry.sml / main.sml
 tools/polybuild                           Poly/ML build wrapper
 ```
 
 ## Tests
 
-46 deterministic checks: trivial SAT/UNSAT, the contradiction `{x} & {~x}`, the
+61 deterministic checks: trivial SAT/UNSAT, the contradiction `{x} & {~x}`, the
 pigeonhole instance `PHP(2,1)`, the full set of eight 3-variable clauses (UNSAT)
 plus every 7-clause subset (SAT), several satisfiable 3-SAT formulas whose
 returned models are re-checked with `verify`, unit-propagation and pure-literal
