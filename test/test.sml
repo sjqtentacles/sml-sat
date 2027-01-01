@@ -150,6 +150,8 @@ struct
                  ("p cnf 12 2\n1 -2 0\n-12 0\n", S.toDimacs [[1, ~2], [~12]])
       val () = checkString "header reflects sizes"
                  ("p cnf 3 3", hd (String.fields (fn c => c = #"\n") (S.toDimacs cnf)))
+      (* the later additions have their own file *)
+      val () = MoreTests.runAll ()
     in
       Harness.run ()
     end
